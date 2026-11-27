@@ -54,7 +54,9 @@ Download `main.js` and `manifest.json` from the latest release into
 npm install
 npm run dev     # rebuild main.js on every change
 npm run build   # type-check and build for release
+npm test        # run the tests
 ```
 
-The section logic lives in `src/section.ts` and has no Obsidian imports, so it
-can be tested on its own. `src/main.ts` registers the command and its icon.
+The section logic lives in `src/section.ts` and has no Obsidian imports, so
+`tests/section.test.ts` tests it with Vitest, without Obsidian.
+`src/main.ts` registers the command and its icon.
