@@ -1,0 +1,10 @@
+{
+	"id": "copy-current-section",
+	"name": "Copy Current Section",
+	"version": "1.0.0",
+	"minAppVersion": "1.4.0",
+	"description": "Copy the section under the cursor, from its heading through its subsections, to the clipboard. Add it to the mobile toolbar for one-tap access.",
+	"author": "Beaglefoot",
+	"authorUrl": "https://github.com/Beaglefoot",
+	"isDesktopOnly": false
+}

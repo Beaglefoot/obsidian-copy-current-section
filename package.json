@@ -1,0 +1,16 @@
+{
+	"name": "copy-current-section",
+	"version": "1.0.0",
+	"description": "Obsidian plugin: copy the section the cursor is in",
+	"main": "main.js",
+	"private": true,
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit && node esbuild.config.mjs production"
+	},
+	"devDependencies": {
+		"esbuild": "^0.25.0",
+		"obsidian": "latest",
+		"typescript": "^5.6.0"
+	}
+}
