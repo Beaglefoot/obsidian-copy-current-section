@@ -1,4 +1,4 @@
-import { addIcon, Editor, EditorChange, Notice, Plugin } from "obsidian";
+import { addIcon, Editor, EditorChange, Hotkey, Notice, Platform, Plugin } from "obsidian";
 import { dragHandles } from "./drag";
 import { checkedBoxes, findListAt, itemAt, moveItem, siblingsOf } from "./list";
 import { findSection, findSectionBody } from "./section";
@@ -39,6 +39,16 @@ const ICONS = {
 	<path d="M12 7.5V10h2.5"/>`,
 	},
 };
+
+/**
+ * Default hotkeys for moving list items: Ctrl+Cmd+Up/Down on macOS, which
+ * nothing in Obsidian or macOS uses. Option+Up/Down would be the familiar
+ * choice, but it moves the caret to the start or end of the line. Other
+ * platforms get no default.
+ */
+function moveHotkey(key: "ArrowUp" | "ArrowDown"): Hotkey[] {
+	return Platform.isMacOS ? [{ modifiers: ["Mod", "Ctrl"], key }] : [];
+}
 
 function lucideIcon(paths: string) {
 	return `<g transform="scale(4.1666667)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -96,12 +106,14 @@ export default class SectionListToolsPlugin extends Plugin {
 		this.addCommand({
 			id: "move-list-item-up",
 			name: "Move list item up",
+			hotkeys: moveHotkey("ArrowUp"),
 			editorCallback: (editor: Editor) => this.moveListItem(editor, -1),
 		});
 
 		this.addCommand({
 			id: "move-list-item-down",
 			name: "Move list item down",
+			hotkeys: moveHotkey("ArrowDown"),
 			editorCallback: (editor: Editor) => this.moveListItem(editor, 1),
 		});
 

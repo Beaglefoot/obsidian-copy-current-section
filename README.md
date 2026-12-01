@@ -72,9 +72,10 @@ number or checkbox, like the handles on Google Keep checklist items.
   elsewhere, when you type, or a few seconds after you last used them.
 - Dragging works in Live Preview and source mode, not in Reading view.
 
-The **Move list item up** and **Move list item down** commands do the same with
-hotkeys, one sibling at a time, and stop at the first or last sibling. They
-have no toolbar icons.
+The **Move list item up** and **Move list item down** commands do the same from
+the keyboard, one sibling at a time, and stop at the first or last sibling. On
+macOS they come with the hotkeys **Ctrl+Cmd+↑** and **Ctrl+Cmd+↓**; elsewhere,
+assign your own in **Settings → Hotkeys**. They have no toolbar icons.
 
 ## Using it
 
