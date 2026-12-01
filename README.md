@@ -12,6 +12,8 @@ list, or with hotkeys.
 
 ## Copy current section
 
+<img src="docs/copy-section.gif" width="320" alt="Tapping Copy section on the mobile toolbar copies the section under the cursor, then pasting it shows the heading, its text and its subsection">
+
 - The copy starts at the nearest heading at or above the cursor, heading line
   included, and runs to the next heading of the same or a higher level (fewer
   `#`), or to the end of the note. Subsections are included.
@@ -33,6 +35,8 @@ more text     <- and ends here
 
 ## Clear current section
 
+<img src="docs/clear-section.gif" width="320" alt="Tapping Clear section empties the section under its heading, and Undo brings it back">
+
 - Keeps the heading line and deletes everything under it, down to where a copy
   would end, subsections included. One empty line is left for the cursor.
 - With no heading above the cursor, it clears the text between the properties
@@ -40,6 +44,8 @@ more text     <- and ends here
 - There is no confirmation: undo brings the whole section back in one step.
 
 ## Reset checkboxes in current list
+
+<img src="docs/reset-checkboxes.gif" width="320" alt="Tapping Reset checkboxes unchecks every checkbox in the list, nested ones included">
 
 - Unchecks every checkbox in the list under the cursor, nested items included:
   `[x]`, and also other statuses such as `[-]` and `[/]` from themes and the
@@ -51,6 +57,10 @@ more text     <- and ends here
 - One reset is one undo step.
 
 ## Moving list items
+
+<img src="docs/drag-touch.gif" width="320" alt="On a touch screen, a tap left of a list shows grips; dragging them moves items, nested items along, and renumbers a numbered list">
+
+<img src="docs/drag-mouse.gif" width="640" alt="With a mouse, moving the pointer left of a list shows grips; dragging moves items among their siblings">
 
 List items are dragged by grips: six dots just left of each item's bullet,
 number or checkbox, like the handles on Google Keep checklist items.
@@ -76,6 +86,8 @@ The **Move list item up** and **Move list item down** commands do the same from
 the keyboard, one sibling at a time, and stop at the first or last sibling. On
 macOS they come with the hotkeys **Ctrl+Cmd+↑** and **Ctrl+Cmd+↓**; elsewhere,
 assign your own in **Settings → Hotkeys**. They have no toolbar icons.
+
+<img src="docs/move-hotkeys.gif" width="640" alt="Ctrl+Cmd+Down and Ctrl+Cmd+Up move the item under the cursor among its siblings, and renumber a numbered list">
 
 ## Using it
 
