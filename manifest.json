@@ -3,7 +3,7 @@
 	"name": "Section & List Tools",
 	"version": "1.0.0",
 	"minAppVersion": "1.4.0",
-	"description": "Commands for the section or list under the cursor: copy the section to the clipboard, clear everything under its heading, or uncheck every checkbox in the list. Add them to the mobile toolbar for one-tap access.",
+	"description": "Commands for the section or list under the cursor: copy the section to the clipboard, clear everything under its heading, or uncheck every checkbox in the list, one tap away on the mobile toolbar. Tap left of a list to show grips beside its items, and drag them to reorder the list.",
 	"author": "Beaglefoot",
 	"authorUrl": "https://github.com/Beaglefoot",
 	"isDesktopOnly": false

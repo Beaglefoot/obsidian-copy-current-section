@@ -163,3 +163,68 @@ export function checkedBoxes(list: List): { line: number; ch: number }[] {
 		.filter((item) => item.checkbox && item.checkbox.status !== " ")
 		.map((item) => ({ line: item.line, ch: item.checkbox!.ch }));
 }
+
+/** New text for lines `from` to `to` (exclusive) after a move. */
+export interface Move {
+	from: number;
+	to: number;
+	lines: string[];
+	/** Line of the moved item after the move. */
+	line: number;
+}
+
+const NUMBER = /^([ \t]*)(\d{1,9})(?=[.)])/;
+
+/** Indexes of the items that share the item's parent, in order, the item included. */
+export function siblingsOf(list: List, index: number): number[] {
+	const parent = list.items[index].parent;
+	return list.items.flatMap((item, i) => (item.parent === parent ? [i] : []));
+}
+
+/**
+ * Move an item, with its nested items and continuation lines, to position
+ * `target` among its siblings. The blank lines between siblings stay where
+ * they are, and numbered siblings are renumbered from the first one's number.
+ * Returns null when the item would not move.
+ */
+export function moveItem(
+	getLine: (n: number) => string,
+	list: List,
+	index: number,
+	target: number,
+): Move | null {
+	const siblings = siblingsOf(list, index).map((i) => list.items[i]);
+	const from = siblings.indexOf(list.items[index]);
+	if (target === from || target < 0 || target >= siblings.length) return null;
+
+	const lines = (a: number, b: number) =>
+		Array.from({ length: b - a }, (_, k) => getLine(a + k));
+	const blocks = siblings.map((item) => lines(item.line, item.end));
+	const gaps = siblings.slice(1).map((item, k) => lines(siblings[k].end, item.line));
+
+	const order = siblings.map((_, k) => k);
+	order.splice(from, 1);
+	order.splice(target, 0, from);
+
+	const firstNumber = NUMBER.exec(blocks[0][0]);
+	let number = firstNumber ? Number(firstNumber[2]) : 1;
+
+	const out: string[] = [];
+	let line = -1;
+	order.forEach((k, position) => {
+		const block = [...blocks[k]];
+		if (NUMBER.test(block[0])) {
+			block[0] = block[0].replace(NUMBER, (_, indent: string) => indent + number++);
+		}
+		if (k === from) line = siblings[0].line + out.length;
+		out.push(...block);
+		if (position < gaps.length) out.push(...gaps[position]);
+	});
+
+	return {
+		from: siblings[0].line,
+		to: siblings[siblings.length - 1].end,
+		lines: out,
+		line,
+	};
+}

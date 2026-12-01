@@ -7,6 +7,9 @@ built for one-tap use from the mobile toolbar:
 - **Clear current section** deletes everything under the section's heading.
 - **Reset checkboxes in current list** unchecks every checkbox in the list.
 
+List items can also be moved by dragging them by grips that appear beside the
+list, or with hotkeys.
+
 ## Copy current section
 
 - The copy starts at the nearest heading at or above the cursor, heading line
@@ -47,6 +50,32 @@ more text     <- and ends here
 - Checkboxes inside code blocks are left alone.
 - One reset is one undo step.
 
+## Moving list items
+
+List items are dragged by grips: six dots just left of each item's bullet,
+number or checkbox, like the handles on Google Keep checklist items.
+
+- The grips stay hidden until you want them. On a touch screen, tap anywhere to
+  the left of a list: grips appear beside every item in that list. That tap
+  doesn't move the cursor or raise the keyboard. With a mouse, just move the
+  pointer to the left of a list.
+- Press a grip and drag at once; there's no need to hold. While you drag, the
+  item is highlighted and a line shows where it will land. Near the top or
+  bottom of the editor, the note scrolls.
+- The item takes its nested items and continuation lines along. It lands only
+  among its siblings, the items under the same parent; indent or unindent it to
+  change its level.
+- A numbered list is renumbered after a move.
+- Letting go where the item started, or away from the list, changes nothing.
+  One move is one undo step.
+- The grips stay up after a drop, for the next move. They hide when you tap
+  elsewhere, when you type, or a few seconds after you last used them.
+- Dragging works in Live Preview and source mode, not in Reading view.
+
+The **Move list item up** and **Move list item down** commands do the same with
+hotkeys, one sibling at a time, and stop at the first or last sibling. They
+have no toolbar icons.
+
 ## Using it
 
 Run the commands from the command palette, give them hotkeys, or add them to
@@ -83,4 +112,5 @@ npm test        # run the tests
 The section logic lives in `src/section.ts` and the list logic in
 `src/list.ts`. Neither imports Obsidian, so the tests in `tests/` run them with
 Vitest, without Obsidian.
-`src/main.ts` registers the commands and their icons.
+`src/main.ts` registers the commands and their icons, and `src/drag.ts` is the
+CodeMirror extension behind the grips.

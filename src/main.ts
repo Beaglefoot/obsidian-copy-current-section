@@ -1,5 +1,6 @@
 import { addIcon, Editor, EditorChange, Notice, Plugin } from "obsidian";
-import { checkedBoxes, findListAt } from "./list";
+import { dragHandles } from "./drag";
+import { checkedBoxes, findListAt, itemAt, moveItem, siblingsOf } from "./list";
 import { findSection, findSectionBody } from "./section";
 
 /**
@@ -89,6 +90,22 @@ export default class SectionListToolsPlugin extends Plugin {
 			icon: ICONS.resetCheckboxes.id,
 			editorCallback: (editor: Editor) => this.resetCheckboxes(editor),
 		});
+
+		// Moving list items has no toolbar icons: on touch screens items are
+		// dragged by the invisible handles; these commands are for hotkeys.
+		this.addCommand({
+			id: "move-list-item-up",
+			name: "Move list item up",
+			editorCallback: (editor: Editor) => this.moveListItem(editor, -1),
+		});
+
+		this.addCommand({
+			id: "move-list-item-down",
+			name: "Move list item down",
+			editorCallback: (editor: Editor) => this.moveListItem(editor, 1),
+		});
+
+		this.registerEditorExtension(dragHandles());
 	}
 
 	private async copySection(editor: Editor) {
@@ -172,5 +189,35 @@ export default class SectionListToolsPlugin extends Plugin {
 		new Notice(
 			boxes.length === 1 ? "Reset 1 checkbox" : `Reset ${boxes.length} checkboxes`,
 		);
+	}
+
+	/**
+	 * Swap the item under the cursor, with its nested items, with its previous
+	 * or next sibling. Stops at the first or last sibling.
+	 */
+	private moveListItem(editor: Editor, step: -1 | 1) {
+		const cursor = editor.getCursor();
+		const getLine = (n: number) => editor.getLine(n);
+		const list = findListAt(getLine, editor.lineCount(), cursor.line);
+
+		if (!list) {
+			new Notice("Not in a list: put the cursor on a list item");
+			return;
+		}
+
+		const index = itemAt(list, cursor.line);
+		const position = siblingsOf(list, index).indexOf(index);
+		const move = moveItem(getLine, list, index, position + step);
+		if (!move) return;
+
+		// The cursor keeps its place in the item's block. On a blank line after
+		// the block, it goes to the block's last line.
+		const item = list.items[index];
+		const line = move.line + Math.min(cursor.line, item.end - 1) - item.line;
+		const ch = Math.min(cursor.ch, move.lines[line - move.from].length);
+		editor.transaction({
+			changes: [replaceLines(editor, move.from, move.to, move.lines.join("\n"))],
+			selection: { from: { line, ch } },
+		});
 	}
 }

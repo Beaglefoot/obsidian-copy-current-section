@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkedBoxes, findListAt, findLists, itemAt } from "../src/list";
+import { checkedBoxes, findListAt, findLists, itemAt, moveItem, siblingsOf } from "../src/list";
 
 function lists(lines: string[]) {
 	return findLists((n) => lines[n], lines.length);
@@ -160,5 +160,81 @@ describe("checkedBoxes", () => {
 	it("leaves checkboxes in code fences inside items alone", () => {
 		const note = ["- [x] a", "  ```", "  - [x] code", "  ```"];
 		expect(checked(note)).toEqual([{ line: 0, ch: 3 }]);
+	});
+});
+
+describe("moveItem", () => {
+	/** Move the item on `line` to position `target` and return the whole note. */
+	function move(lines: string[], line: number, target: number) {
+		const getLine = (n: number) => lines[n];
+		const list = findListAt(getLine, lines.length, line)!;
+		const m = moveItem(getLine, list, itemAt(list, line), target);
+		if (!m) return null;
+		return {
+			note: [...lines.slice(0, m.from), ...m.lines, ...lines.slice(m.to)],
+			line: m.line,
+		};
+	}
+
+	it("swaps neighbours", () => {
+		expect(move(["- a", "- b", "- c"], 0, 1)).toEqual({ note: ["- b", "- a", "- c"], line: 1 });
+		expect(move(["- a", "- b", "- c"], 2, 1)).toEqual({ note: ["- a", "- c", "- b"], line: 1 });
+	});
+
+	it("moves an item past several siblings", () => {
+		expect(move(["- a", "- b", "- c"], 0, 2)?.note).toEqual(["- b", "- c", "- a"]);
+		expect(move(["- a", "- b", "- c"], 2, 0)?.note).toEqual(["- c", "- a", "- b"]);
+	});
+
+	it("carries nested items and continuation lines with the item and its sibling", () => {
+		const note = ["- a", "  - a.1", "  text", "- b", "  - b.1", "- c"];
+		expect(move(note, 0, 1)).toEqual({
+			note: ["- b", "  - b.1", "- a", "  - a.1", "  text", "- c"],
+			line: 2,
+		});
+	});
+
+	it("moves a nested item only among its siblings", () => {
+		const note = ["- a", "  - a.1", "  - a.2", "- b", "  - b.1"];
+		expect(move(note, 2, 0)?.note).toEqual(["- a", "  - a.2", "  - a.1", "- b", "  - b.1"]);
+		expect(move(note, 2, 2)).toBeNull();
+	});
+
+	it("returns null at the first or last sibling and for no move", () => {
+		expect(move(["- a", "- b"], 0, -1)).toBeNull();
+		expect(move(["- a", "- b"], 1, 2)).toBeNull();
+		expect(move(["- a", "- b"], 1, 1)).toBeNull();
+	});
+
+	it("keeps the blank lines between siblings in place", () => {
+		const note = ["- a", "", "- b", "- c", "", "", "- d"];
+		expect(move(note, 0, 3)?.note).toEqual(["- b", "", "- c", "- d", "", "", "- a"]);
+	});
+
+	it("leaves lines outside the siblings alone", () => {
+		const note = ["# H", "- a", "- b", "", "after"];
+		expect(move(note, 2, 0)?.note).toEqual(["# H", "- b", "- a", "", "after"]);
+	});
+
+	it("renumbers numbered siblings from the first number", () => {
+		const note = ["3. a", "4. b", "5) c"];
+		expect(move(note, 0, 2)?.note).toEqual(["3. b", "4) c", "5. a"]);
+	});
+
+	it("leaves nested numbers alone and skips bullets when renumbering", () => {
+		const note = ["1. a", "   1. a.1", "2. b", "   2. b.2"];
+		expect(move(note, 2, 0)?.note).toEqual(["1. b", "   2. b.2", "2. a", "   1. a.1"]);
+	});
+
+	it("moves checkbox items like any other", () => {
+		expect(move(["- [x] a", "- [ ] b"], 1, 0)?.note).toEqual(["- [ ] b", "- [x] a"]);
+	});
+});
+
+describe("siblingsOf", () => {
+	it("lists the items that share a parent", () => {
+		const [list] = lists(["- a", "  - a.1", "  - a.2", "- b"]);
+		expect(siblingsOf(list, 0)).toEqual([0, 3]);
+		expect(siblingsOf(list, 2)).toEqual([1, 2]);
 	});
 });
