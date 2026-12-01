@@ -1,7 +1,8 @@
-# Copy Current Section
+# Section & List Tools
 
-An Obsidian plugin that copies the section under the cursor to the clipboard,
-built for one-tap use from the mobile toolbar.
+An Obsidian plugin with commands for the section under the cursor, built for
+one-tap use from the mobile toolbar. Today it copies the section to the
+clipboard.
 
 ## What gets copied
 
@@ -30,7 +31,7 @@ The plugin adds one command, **Copy current section**. Run it from the command
 palette, give it a hotkey, or add it to the mobile toolbar:
 
 1. Open **Settings → Toolbar** (called **Mobile** in older versions).
-2. Choose **Add global command** and pick **Copy Current Section: Copy current
+2. Choose **Add global command** and pick **Section & List Tools: Copy current
    section**.
 
 ## Installing
@@ -39,13 +40,13 @@ palette, give it a hotkey, or add it to the mobile toolbar:
 
 1. Install and enable the **BRAT** community plugin.
 2. Run **BRAT: Add a beta plugin for testing** and enter
-   `Beaglefoot/obsidian-copy-current-section`.
-3. Enable **Copy Current Section** in **Settings → Community plugins**.
+   `Beaglefoot/obsidian-section-list-tools`.
+3. Enable **Section & List Tools** in **Settings → Community plugins**.
 
 ### By hand
 
 Download `main.js` and `manifest.json` from the latest release into
-`<vault>/.obsidian/plugins/copy-current-section/`, then enable the plugin in
+`<vault>/.obsidian/plugins/section-list-tools/`, then enable the plugin in
 **Settings → Community plugins**.
 
 ## Development

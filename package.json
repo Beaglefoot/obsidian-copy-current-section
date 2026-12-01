@@ -1,7 +1,7 @@
 {
-	"name": "copy-current-section",
+	"name": "section-list-tools",
 	"version": "1.0.0",
-	"description": "Obsidian plugin: copy the section the cursor is in",
+	"description": "Obsidian plugin: commands for the section or list under the cursor",
 	"main": "main.js",
 	"private": true,
 	"scripts": {

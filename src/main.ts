@@ -1,7 +1,7 @@
 import { addIcon, Editor, Notice, Plugin } from "obsidian";
 import { findSection } from "./section";
 
-const ICON_ID = "copy-current-section";
+const ICON_ID = "section-list-tools-copy-section";
 
 /**
  * Lucide's `copy` icon with a section in the front page: a thicker heading
@@ -17,12 +17,12 @@ const ICON_SVG = `<g transform="scale(4.1666667)" fill="none" stroke="currentCol
 	<path d="M11.5 18.5h5"/>
 </g>`;
 
-export default class CopyCurrentSectionPlugin extends Plugin {
+export default class SectionListToolsPlugin extends Plugin {
 	async onload() {
 		addIcon(ICON_ID, ICON_SVG);
 
 		this.addCommand({
-			id: "copy",
+			id: "copy-section",
 			name: "Copy current section",
 			icon: ICON_ID,
 			editorCallback: (editor: Editor) => this.copySection(editor),
@@ -49,7 +49,7 @@ export default class CopyCurrentSectionPlugin extends Plugin {
 					: `Copied section: ${section.heading || "(empty heading)"}`,
 			);
 		} catch (err) {
-			console.error("copy-current-section: clipboard write failed", err);
+			console.error("section-list-tools: clipboard write failed", err);
 			new Notice("Could not copy the section to the clipboard");
 		}
 	}
