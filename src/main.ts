@@ -92,7 +92,7 @@ export default class SectionListToolsPlugin extends Plugin {
 		});
 
 		// Moving list items has no toolbar icons: on touch screens items are
-		// dragged by the invisible handles; these commands are for hotkeys.
+		// dragged by the grips beside them; these commands are for hotkeys.
 		this.addCommand({
 			id: "move-list-item-up",
 			name: "Move list item up",
