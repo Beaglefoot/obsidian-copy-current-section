@@ -65,7 +65,7 @@ export function findSection(
 }
 
 /** Line after the closing `---` of the frontmatter, or 0 if there is none. */
-function frontmatterEnd(getLine: (n: number) => string, lineCount: number) {
+export function frontmatterEnd(getLine: (n: number) => string, lineCount: number) {
 	if (lineCount === 0 || getLine(0).trimEnd() !== "---") return 0;
 	for (let n = 1; n < lineCount; n++) {
 		if (getLine(n).trimEnd() === "---") return n + 1;

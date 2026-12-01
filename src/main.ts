@@ -1,4 +1,5 @@
 import { addIcon, Editor, EditorChange, Notice, Plugin } from "obsidian";
+import { checkedBoxes, findListAt } from "./list";
 import { findSection, findSectionBody } from "./section";
 
 /**
@@ -27,6 +28,14 @@ const ICONS = {
 	<path d="M3 17h6" stroke-dasharray="1.5 3"/>
 	<path d="m15 12 6 6"/>
 	<path d="m21 12-6 6"/>`,
+	},
+	/** Two empty checkboxes beside a counter-clockwise arrow. */
+	resetCheckboxes: {
+		id: "section-list-tools-reset-checkboxes",
+		svg: `<rect x="3" y="4" width="6" height="6" rx="1"/>
+	<rect x="3" y="14" width="6" height="6" rx="1"/>
+	<path d="M12 12a4.5 4.5 0 1 0 4.5-4.5 4.875 4.875 0 0 0-3.37 1.37L12 10"/>
+	<path d="M12 7.5V10h2.5"/>`,
 	},
 };
 
@@ -72,6 +81,13 @@ export default class SectionListToolsPlugin extends Plugin {
 			name: "Clear current section",
 			icon: ICONS.clearSection.id,
 			editorCallback: (editor: Editor) => this.clearSection(editor),
+		});
+
+		this.addCommand({
+			id: "reset-checkboxes",
+			name: "Reset checkboxes in current list",
+			icon: ICONS.resetCheckboxes.id,
+			editorCallback: (editor: Editor) => this.resetCheckboxes(editor),
 		});
 	}
 
@@ -124,6 +140,37 @@ export default class SectionListToolsPlugin extends Plugin {
 			body.heading === null
 				? "Cleared the text above the first heading"
 				: `Cleared section: ${body.heading || "(empty heading)"}`,
+		);
+	}
+
+	/** Uncheck every checkbox in the list under the cursor, in one undo step. */
+	private resetCheckboxes(editor: Editor) {
+		const list = findListAt(
+			(n) => editor.getLine(n),
+			editor.lineCount(),
+			editor.getCursor().line,
+		);
+
+		if (!list) {
+			new Notice("Not in a list: put the cursor on a list item");
+			return;
+		}
+
+		const boxes = checkedBoxes(list);
+		if (!boxes.length) {
+			new Notice("No checked checkboxes in this list");
+			return;
+		}
+
+		editor.transaction({
+			changes: boxes.map(({ line, ch }) => ({
+				from: { line, ch },
+				to: { line, ch: ch + 1 },
+				text: " ",
+			})),
+		});
+		new Notice(
+			boxes.length === 1 ? "Reset 1 checkbox" : `Reset ${boxes.length} checkboxes`,
 		);
 	}
 }

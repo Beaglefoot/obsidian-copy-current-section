@@ -1,10 +1,11 @@
 # Section & List Tools
 
-An Obsidian plugin with commands for the section under the cursor, built for
-one-tap use from the mobile toolbar:
+An Obsidian plugin with commands for the section or list under the cursor,
+built for one-tap use from the mobile toolbar:
 
 - **Copy current section** copies the section to the clipboard.
 - **Clear current section** deletes everything under the section's heading.
+- **Reset checkboxes in current list** unchecks every checkbox in the list.
 
 ## Copy current section
 
@@ -34,6 +35,17 @@ more text     <- and ends here
 - With no heading above the cursor, it clears the text between the properties
   (frontmatter) and the first heading. The properties are never touched.
 - There is no confirmation: undo brings the whole section back in one step.
+
+## Reset checkboxes in current list
+
+- Unchecks every checkbox in the list under the cursor, nested items included:
+  `[x]`, and also other statuses such as `[-]` and `[/]` from themes and the
+  Tasks plugin.
+- The list runs on across blank lines between items. It ends at the first line
+  that is neither a list item nor indented under one, such as a paragraph or a
+  heading.
+- Checkboxes inside code blocks are left alone.
+- One reset is one undo step.
 
 ## Using it
 
@@ -68,6 +80,7 @@ npm run build   # type-check and build for release
 npm test        # run the tests
 ```
 
-The section logic lives in `src/section.ts` and has no Obsidian imports, so
-`tests/section.test.ts` tests it with Vitest, without Obsidian.
+The section logic lives in `src/section.ts` and the list logic in
+`src/list.ts`. Neither imports Obsidian, so the tests in `tests/` run them with
+Vitest, without Obsidian.
 `src/main.ts` registers the commands and their icons.
