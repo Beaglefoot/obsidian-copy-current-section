@@ -111,3 +111,34 @@ function collectHeadings(
 
 	return headings;
 }
+
+/** Lines to clear: replace lines `from` to `to` (exclusive) with one empty line. */
+export interface SectionBody {
+	/** Heading text of the section; null for text before the first heading. */
+	heading: string | null;
+	from: number;
+	to: number;
+}
+
+/**
+ * Find what clearing the section under the cursor removes: everything under
+ * its heading, subsections included, so the same lines that copying takes,
+ * minus the heading line. With no heading above the cursor, that is the text
+ * between the frontmatter and the first heading. Returns null when there is
+ * nothing but blank lines to remove.
+ */
+export function findSectionBody(
+	getLine: (n: number) => string,
+	lineCount: number,
+	cursorLine: number,
+): SectionBody | null {
+	const section = findSection(getLine, lineCount, cursorLine);
+	const from = section.heading === null ? section.from : section.from + 1;
+
+	for (let n = from; n < section.to; n++) {
+		if (getLine(n).trim()) {
+			return { heading: section.heading, from, to: section.to };
+		}
+	}
+	return null;
+}

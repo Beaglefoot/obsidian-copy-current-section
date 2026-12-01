@@ -1,10 +1,12 @@
 # Section & List Tools
 
 An Obsidian plugin with commands for the section under the cursor, built for
-one-tap use from the mobile toolbar. Today it copies the section to the
-clipboard.
+one-tap use from the mobile toolbar:
 
-## What gets copied
+- **Copy current section** copies the section to the clipboard.
+- **Clear current section** deletes everything under the section's heading.
+
+## Copy current section
 
 - The copy starts at the nearest heading at or above the cursor, heading line
   included, and runs to the next heading of the same or a higher level (fewer
@@ -25,14 +27,22 @@ more text     <- and ends here
 ## B
 ```
 
+## Clear current section
+
+- Keeps the heading line and deletes everything under it, down to where a copy
+  would end, subsections included. One empty line is left for the cursor.
+- With no heading above the cursor, it clears the text between the properties
+  (frontmatter) and the first heading. The properties are never touched.
+- There is no confirmation: undo brings the whole section back in one step.
+
 ## Using it
 
-The plugin adds one command, **Copy current section**. Run it from the command
-palette, give it a hotkey, or add it to the mobile toolbar:
+Run the commands from the command palette, give them hotkeys, or add them to
+the mobile toolbar, where each has its own icon:
 
 1. Open **Settings → Toolbar** (called **Mobile** in older versions).
-2. Choose **Add global command** and pick **Section & List Tools: Copy current
-   section**.
+2. Choose **Add global command** and pick a **Section & List Tools** command,
+   such as **Section & List Tools: Copy current section**.
 
 ## Installing
 
@@ -60,4 +70,4 @@ npm test        # run the tests
 
 The section logic lives in `src/section.ts` and has no Obsidian imports, so
 `tests/section.test.ts` tests it with Vitest, without Obsidian.
-`src/main.ts` registers the command and its icon.
+`src/main.ts` registers the commands and their icons.

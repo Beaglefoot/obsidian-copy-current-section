@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSection } from "../src/section";
+import { findSection, findSectionBody } from "../src/section";
 
 /** Run findSection on a note given as lines, with the cursor on `line`. */
 function section(lines: string[], line: number) {
@@ -158,5 +158,36 @@ describe("findSection: blank lines", () => {
 
 	it("keeps blank lines inside the section", () => {
 		expect(copied(["# H", "a", "", "b"], 1)).toBe("# H\na\n\nb");
+	});
+});
+
+describe("findSectionBody", () => {
+	function body(lines: string[], line: number) {
+		return findSectionBody((n) => lines[n], lines.length, line);
+	}
+
+	it("takes everything under the heading, subsections included", () => {
+		const lines = ["## A", "a", "### A.1", "x", "## B", "b"];
+		expect(body(lines, 3)).toEqual({ heading: "A.1", from: 3, to: 4 });
+		expect(body(lines, 1)).toEqual({ heading: "A", from: 1, to: 4 });
+	});
+
+	it("runs to the end of the note in the last section", () => {
+		expect(body(["# A", "a", "", "b"], 0)).toEqual({ heading: "A", from: 1, to: 4 });
+	});
+
+	it("takes the text between the frontmatter and the first heading", () => {
+		const lines = ["---", "k: v", "---", "intro", "# A", "a"];
+		expect(body(lines, 3)).toEqual({ heading: null, from: 3, to: 4 });
+	});
+
+	it("takes the whole note when it has no headings", () => {
+		expect(body(["a", "b"], 1)).toEqual({ heading: null, from: 0, to: 2 });
+	});
+
+	it("returns null when the section holds only blank lines", () => {
+		expect(body(["# A", "", "  ", "# B"], 1)).toBeNull();
+		expect(body(["# A"], 0)).toBeNull();
+		expect(body(["", "# A", "a"], 0)).toBeNull();
 	});
 });
