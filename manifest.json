@@ -1,7 +1,7 @@
 {
 	"id": "section-list-tools",
 	"name": "Section and List Tools",
-	"version": "1.3.0",
+	"version": "1.3.1",
 	"minAppVersion": "1.4.0",
 	"description": "Copy or clear the section under the cursor, uncheck every checkbox in a list, and drag list items by grips to reorder them. Built for the mobile toolbar.",
 	"author": "Beaglefoot",
