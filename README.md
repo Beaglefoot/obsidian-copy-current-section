@@ -90,7 +90,7 @@ They have no default hotkeys: search for **Move list item** in
 **Settings → Hotkeys** and assign your own. **Ctrl+Cmd+↑** and **Ctrl+Cmd+↓**
 are free on macOS. They have no toolbar icons.
 
-<img src="docs/move-hotkeys.gif" width="640" alt="Ctrl+Cmd+Down and Ctrl+Cmd+Up move the item under the cursor among its siblings, and renumber a numbered list">
+<img src="docs/move-hotkeys.gif" width="640" alt="In Settings → Hotkeys, searching for move list item and assigning Ctrl+Cmd+Down and Ctrl+Cmd+Up to the two commands; then those keys move the item under the cursor among its siblings, and renumber a numbered list">
 
 ## Using it
 
