@@ -86,7 +86,7 @@ export function findLists(
 		if (list && !isItem && indent <= list.base) close();
 
 		if (opensFence) {
-			fence = { char: open![1][0], length: open![1].length };
+			fence = { char: open[1][0], length: open[1].length };
 			if (list) list.last = n;
 			continue;
 		}

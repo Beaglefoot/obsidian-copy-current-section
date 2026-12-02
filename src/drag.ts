@@ -178,7 +178,7 @@ class Grips {
 
 					let left = marker.left;
 					const dom = view.domAtPos(line.from).node;
-					const lineEl = (dom instanceof Element ? dom : dom.parentElement)?.closest(".cm-line");
+					const lineEl = (dom.instanceOf(Element) ? dom : dom.parentElement)?.closest(".cm-line");
 					const fold = lineEl?.querySelector(".cm-fold-indicator")?.getBoundingClientRect();
 					if (fold && fold.width > 0) left = Math.min(left, fold.left);
 
@@ -245,7 +245,7 @@ class Grips {
 	/** A press anywhere but on a grip or left of a list hides the grips. */
 	private onPointerDown = (e: PointerEvent) => {
 		if (!this.list || this.drag) return;
-		if (e.target instanceof Node && this.box.contains(e.target)) return;
+		if (e.composedPath().includes(this.box)) return;
 		if (!this.listLeftOf(e.clientX, e.clientY)) this.hide();
 	};
 
@@ -454,9 +454,7 @@ function nearest(values: number[], y: number) {
 
 /** A hidden overlay in the document's body, styled by `cls`. */
 function overlay(doc: Document, cls: string) {
-	const el = doc.body.appendChild(doc.createElement("div"));
-	el.addClasses(["section-list-tools-overlay", cls]);
-	return el;
+	return doc.body.createDiv({ cls: ["section-list-tools-overlay", cls] });
 }
 
 /** Show an overlay over the given span, clipped to the editor's box. */

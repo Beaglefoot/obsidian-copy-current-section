@@ -21,6 +21,8 @@ list, or with hotkeys.
   the properties (frontmatter), down to the first heading.
 - `#` lines inside fenced code blocks are not treated as headings.
 - Blank lines at the start and end of the copied text are dropped.
+- This is the only place the plugin uses the clipboard, and it only writes to
+  it: nothing reads what you copied elsewhere.
 
 For example, with the cursor anywhere under `## A`:
 
