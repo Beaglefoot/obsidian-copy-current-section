@@ -1,0 +1,56 @@
+/* Grips beside list items. Positions are set from code as the text moves. */
+
+.section-list-tools-grips {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+/* Faded rather than hidden while dragging: the grip a touch started on has to
+   stay rendered for its touch events to keep coming. */
+.section-list-tools-grips.is-dragging {
+	opacity: 0;
+}
+
+.section-list-tools-grip {
+	position: absolute;
+	width: 20px; /* GRIP_WIDTH in src/drag.ts */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+	cursor: grab;
+	touch-action: none;
+	--icon-size: 16px;
+}
+
+/* While dragging: the dragged item's highlight and the line where it lands. */
+
+.section-list-tools-overlay {
+	position: fixed;
+	display: none;
+	pointer-events: none;
+	z-index: var(--layer-popover);
+	border-radius: var(--radius-s);
+}
+
+.section-list-tools-overlay.is-visible {
+	display: block;
+}
+
+.section-list-tools-highlight {
+	background: var(--text-selection);
+	opacity: 0.6;
+}
+
+.section-list-tools-drop-marker {
+	background: var(--interactive-accent);
+}
+
+/* While dragging: grabbing cursor, and no text selection or iOS callouts. */
+body.section-list-tools-dragging {
+	cursor: grabbing;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}

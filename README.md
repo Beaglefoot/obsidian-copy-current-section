@@ -1,4 +1,4 @@
-# Section & List Tools
+# Section and List Tools
 
 An Obsidian plugin with commands for the section or list under the cursor,
 built for one-tap use from the mobile toolbar:
@@ -83,9 +83,10 @@ number or checkbox, like the handles on Google Keep checklist items.
 - Dragging works in Live Preview and source mode, not in Reading view.
 
 The **Move list item up** and **Move list item down** commands do the same from
-the keyboard, one sibling at a time, and stop at the first or last sibling. On
-macOS they come with the hotkeys **Ctrl+Cmd+↑** and **Ctrl+Cmd+↓**; elsewhere,
-assign your own in **Settings → Hotkeys**. They have no toolbar icons.
+the keyboard, one sibling at a time, and stop at the first or last sibling.
+They have no default hotkeys: search for **Move list item** in
+**Settings → Hotkeys** and assign your own. **Ctrl+Cmd+↑** and **Ctrl+Cmd+↓**
+are free on macOS. They have no toolbar icons.
 
 <img src="docs/move-hotkeys.gif" width="640" alt="Ctrl+Cmd+Down and Ctrl+Cmd+Up move the item under the cursor among its siblings, and renumber a numbered list">
 
@@ -95,8 +96,8 @@ Run the commands from the command palette, give them hotkeys, or add them to
 the mobile toolbar, where each has its own icon:
 
 1. Open **Settings → Toolbar** (called **Mobile** in older versions).
-2. Choose **Add global command** and pick a **Section & List Tools** command,
-   such as **Section & List Tools: Copy current section**.
+2. Choose **Add global command** and pick a **Section and List Tools**
+   command, such as **Section and List Tools: Copy current section**.
 
 ## Installing
 
@@ -105,12 +106,12 @@ the mobile toolbar, where each has its own icon:
 1. Install and enable the **BRAT** community plugin.
 2. Run **BRAT: Add a beta plugin for testing** and enter
    `Beaglefoot/obsidian-section-list-tools`.
-3. Enable **Section & List Tools** in **Settings → Community plugins**.
+3. Enable **Section and List Tools** in **Settings → Community plugins**.
 
 ### By hand
 
-Download `main.js` and `manifest.json` from the latest release into
-`<vault>/.obsidian/plugins/section-list-tools/`, then enable the plugin in
+Download `main.js`, `manifest.json` and `styles.css` from the latest release
+into `<vault>/.obsidian/plugins/section-list-tools/`, then enable the plugin in
 **Settings → Community plugins**.
 
 ## Development

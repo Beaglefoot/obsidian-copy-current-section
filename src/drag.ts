@@ -2,7 +2,7 @@ import { EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
 import { setIcon } from "obsidian";
 import { findListAt, List, moveItem, siblingsOf } from "./list";
 
-/** Width of a grip, which is also its touch target, in px. */
+/** Width of a grip, which is also its touch target, in px; see styles.css. */
 const GRIP_WIDTH = 20;
 /** Space between a grip and its item's marker or fold arrow, in px. */
 const GRIP_GAP = 2;
@@ -78,15 +78,19 @@ class Grips {
 	private drag: Drag | null = null;
 	/** Set while our own drop changes the document, so the grips stay up. */
 	private dropping = false;
+	/** The editor's own window and document, which differ in a popout window. */
+	private readonly doc: Document;
+	private readonly win: Window;
 
 	constructor(private readonly view: EditorView) {
-		this.box = view.scrollDOM.createDiv();
-		Object.assign(this.box.style, { position: "absolute", top: "0", left: "0" });
+		this.doc = view.dom.ownerDocument;
+		this.win = this.doc.defaultView ?? window;
+		this.box = view.scrollDOM.createDiv({ cls: "section-list-tools-grips" });
 
 		view.dom.addEventListener("touchstart", this.onTouchStart, { passive: true });
 		view.dom.addEventListener("touchend", this.onTouchEnd, { passive: false });
 		view.dom.addEventListener("mousemove", this.onMouseMove);
-		document.addEventListener("pointerdown", this.onPointerDown, true);
+		this.doc.addEventListener("pointerdown", this.onPointerDown, true);
 	}
 
 	update(update: ViewUpdate) {
@@ -105,7 +109,7 @@ class Grips {
 		dom.removeEventListener("touchstart", this.onTouchStart);
 		dom.removeEventListener("touchend", this.onTouchEnd);
 		dom.removeEventListener("mousemove", this.onMouseMove);
-		document.removeEventListener("pointerdown", this.onPointerDown, true);
+		this.doc.removeEventListener("pointerdown", this.onPointerDown, true);
 		this.box.remove();
 	}
 
@@ -141,15 +145,15 @@ class Grips {
 	}
 
 	private hide() {
-		if (this.hideTimer !== null) window.clearTimeout(this.hideTimer);
+		if (this.hideTimer !== null) this.win.clearTimeout(this.hideTimer);
 		this.hideTimer = null;
 		this.list = null;
 		this.box.empty();
 	}
 
 	private hideLater() {
-		if (this.hideTimer !== null) window.clearTimeout(this.hideTimer);
-		this.hideTimer = window.setTimeout(() => {
+		if (this.hideTimer !== null) this.win.clearTimeout(this.hideTimer);
+		this.hideTimer = this.win.setTimeout(() => {
 			this.hideTimer = null;
 			if (!this.drag) this.hide();
 		}, HIDE_AFTER_MS);
@@ -194,7 +198,7 @@ class Grips {
 				places.forEach((place, k) => {
 					const grip = grips[k] ?? this.createGrip();
 					grip.dataset.index = String(place.index);
-					Object.assign(grip.style, {
+					grip.setCssStyles({
 						left: `${place.left}px`,
 						top: `${place.top}px`,
 						height: `${place.height}px`,
@@ -206,19 +210,8 @@ class Grips {
 	}
 
 	private createGrip() {
-		const grip = this.box.createDiv();
+		const grip = this.box.createDiv({ cls: "section-list-tools-grip" });
 		setIcon(grip, "grip-vertical");
-		Object.assign(grip.style, {
-			position: "absolute",
-			width: `${GRIP_WIDTH}px`,
-			display: "flex",
-			alignItems: "center",
-			justifyContent: "center",
-			color: "var(--text-faint)",
-			cursor: "grab",
-			touchAction: "none",
-		});
-		grip.style.setProperty("--icon-size", "16px");
 		grip.addEventListener("touchstart", this.onGripTouchStart, { passive: false });
 		grip.addEventListener("mousedown", this.onGripMouseDown);
 		return grip;
@@ -296,9 +289,9 @@ class Grips {
 		e.preventDefault();
 		e.stopPropagation();
 		const grip = e.currentTarget as HTMLElement;
-		if (this.startDrag(Number(grip.dataset.index), e.clientX, e.clientY, document)) {
-			document.addEventListener("mousemove", this.onDragMouseMove);
-			document.addEventListener("mouseup", this.onDragMouseUp);
+		if (this.startDrag(Number(grip.dataset.index), e.clientX, e.clientY, this.doc)) {
+			this.doc.addEventListener("mousemove", this.onDragMouseMove);
+			this.doc.addEventListener("mouseup", this.onDragMouseUp);
 		}
 	};
 
@@ -317,7 +310,7 @@ class Grips {
 	private startDrag(index: number, x: number, y: number, target: EventTarget): boolean {
 		const list = this.list;
 		if (!list || !list.items[index]) return false;
-		if (this.hideTimer !== null) window.clearTimeout(this.hideTimer);
+		if (this.hideTimer !== null) this.win.clearTimeout(this.hideTimer);
 		this.hideTimer = null;
 
 		const siblings = siblingsOf(list, index);
@@ -329,15 +322,15 @@ class Grips {
 			slot: null,
 			x,
 			y,
-			highlight: overlay("var(--text-selection)", "0.6"),
-			marker: overlay("var(--interactive-accent)", "1"),
+			highlight: overlay(this.doc, "section-list-tools-highlight"),
+			marker: overlay(this.doc, "section-list-tools-drop-marker"),
 			frame: 0,
 			target,
 		};
 		// Fade the grips rather than hide them: the grip a touch started on has to
 		// stay rendered for its touch events to keep coming.
-		this.box.style.opacity = "0";
-		setDragging(true);
+		this.box.addClass("is-dragging");
+		this.doc.body.addClass("section-list-tools-dragging");
 		this.frame();
 		return true;
 	}
@@ -347,10 +340,10 @@ class Grips {
 		const drag = this.drag;
 		if (!drag) return;
 		this.drag = null;
-		cancelAnimationFrame(drag.frame);
+		this.win.cancelAnimationFrame(drag.frame);
 		drag.highlight.remove();
 		drag.marker.remove();
-		setDragging(false);
+		this.doc.body.removeClass("section-list-tools-dragging");
 
 		drag.target.removeEventListener("touchmove", this.onDragTouchMove as EventListener);
 		drag.target.removeEventListener("touchend", this.onDragTouchEnd as EventListener);
@@ -358,7 +351,7 @@ class Grips {
 		drag.target.removeEventListener("mousemove", this.onDragMouseMove as EventListener);
 		drag.target.removeEventListener("mouseup", this.onDragMouseUp);
 
-		this.box.style.opacity = "";
+		this.box.removeClass("is-dragging");
 		if (this.list) {
 			this.render();
 			this.hideLater();
@@ -397,13 +390,13 @@ class Grips {
 		place(drag.highlight, content.left, content.width, this.lineTop(item.line),
 			this.lineBottom(item.end - 1), rect);
 		if (drag.slot === null) {
-			drag.marker.style.display = "none";
+			drag.marker.removeClass("is-visible");
 		} else {
 			const y = slots[drag.slot];
 			place(drag.marker, content.left, content.width, y - 1, y + 1, rect);
 		}
 
-		drag.frame = requestAnimationFrame(this.frame);
+		drag.frame = this.win.requestAnimationFrame(this.frame);
 	};
 
 	private lineTop(line: number) {
@@ -459,17 +452,10 @@ function nearest(values: number[], y: number) {
 	return best;
 }
 
-function overlay(color: string, opacity: string) {
-	const el = document.body.createDiv();
-	Object.assign(el.style, {
-		position: "fixed",
-		pointerEvents: "none",
-		zIndex: "var(--layer-popover)",
-		background: color,
-		opacity,
-		borderRadius: "var(--radius-s)",
-		display: "none",
-	});
+/** A hidden overlay in the document's body, styled by `cls`. */
+function overlay(doc: Document, cls: string) {
+	const el = doc.body.appendChild(doc.createElement("div"));
+	el.addClasses(["section-list-tools-overlay", cls]);
 	return el;
 }
 
@@ -485,23 +471,14 @@ function place(
 	top = Math.max(top, clip.top);
 	bottom = Math.min(bottom, clip.bottom);
 	if (bottom <= top) {
-		el.style.display = "none";
+		el.removeClass("is-visible");
 		return;
 	}
-	Object.assign(el.style, {
-		display: "block",
+	el.addClass("is-visible");
+	el.setCssStyles({
 		left: `${left}px`,
 		width: `${width}px`,
 		top: `${top}px`,
 		height: `${bottom - top}px`,
 	});
-}
-
-/** While dragging: grabbing cursor, and no text selection or iOS callouts. */
-function setDragging(on: boolean) {
-	const style = document.body.style;
-	style.cursor = on ? "grabbing" : "";
-	style.userSelect = on ? "none" : "";
-	style.setProperty("-webkit-user-select", on ? "none" : "");
-	style.setProperty("-webkit-touch-callout", on ? "none" : "");
 }
