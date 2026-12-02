@@ -130,3 +130,14 @@ The section logic lives in `src/section.ts` and the list logic in
 Vitest, without Obsidian.
 `src/main.ts` registers the commands and their icons, and `src/drag.ts` is the
 CodeMirror extension behind the grips.
+
+### Releasing
+
+1. Set the new version in `manifest.json` and `package.json`, add it to
+   `versions.json` with its minimum Obsidian version, and commit.
+2. Push an annotated tag named after the version, such as `1.3.1`, with the
+   release notes as its message.
+
+The release workflow in `.github/workflows/release.yml` checks the tag against
+the manifest, builds and tests the plugin, attests `main.js`, `manifest.json`
+and `styles.css`, and creates the GitHub release with them.
