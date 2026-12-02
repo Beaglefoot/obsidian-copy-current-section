@@ -103,6 +103,16 @@ the mobile toolbar, where each has its own icon:
 
 ## Installing
 
+### From Community plugins
+
+1. Open **Settings → Community plugins** and, if asked, turn on community
+   plugins.
+2. Choose **Browse** and search for **Section and List Tools**.
+3. Choose **Install**, then **Enable**.
+
+The plugin's page in the Obsidian community directory is
+[community.obsidian.md/plugins/section-list-tools](https://community.obsidian.md/plugins/section-list-tools).
+
 ### With BRAT
 
 1. Install and enable the **BRAT** community plugin.
